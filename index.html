@@ -1,0 +1,2311 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Yumy IA Pro Max — Chat, Artifacts y Reels MP4</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter, Fraunces y JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Tokens de diseño editorial estilo Claude Pro (oscuro por defecto + claro) */
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --surface-2: #262623;
+      --border: #30302c;
+      --text: #f4f3ef;
+      --muted: #a09d93;
+      --accent: #d97757;
+      --accent-hover: #e28668;
+      --code-bg: #111110;
+    }
+
+    html.light {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-2: #f1efe9;
+      --border: #e3dfd5;
+      --text: #1c1b18;
+      --muted: #68655c;
+      --accent: #c96442;
+      --accent-hover: #b85636;
+      --code-bg: #1e1e1c;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Scrollbars minimalistas */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    /* Badge Pro Max con sutil gradiente ámbar-terracota-violeta */
+    .badge-promax {
+      background: linear-gradient(135deg, #d97757 0%, #e59a4a 45%, #8b5cf6 100%);
+      color: #ffffff;
+    }
+
+    /* Animación de puntos de escritura */
+    @keyframes dotPulse {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+    .dot-pulse span {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      animation: dotPulse 1.3s infinite ease-in-out both;
+    }
+    .dot-pulse span:nth-child(2) { animation-delay: 0.16s; }
+    .dot-pulse span:nth-child(3) { animation-delay: 0.32s; }
+
+    /* Indicador luminoso de Artifact listo */
+    @keyframes glowDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 87, 0.7); }
+      50% { box-shadow: 0 0 0 6px rgba(217, 119, 87, 0); }
+    }
+    .artifact-glow { animation: glowDot 1.8s infinite; }
+
+    /* Estilos tipográficos del Markdown renderizado */
+    .md-content { line-height: 1.62; font-size: 0.94rem; word-wrap: break-word; }
+    .md-content p { margin: 0 0 0.7rem 0; }
+    .md-content p:last-child { margin-bottom: 0; }
+    .md-content h1, .md-content h2, .md-content h3 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 600;
+      margin: 1rem 0 0.45rem 0;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    .md-content h1 { font-size: 1.32rem; }
+    .md-content h2 { font-size: 1.15rem; }
+    .md-content h3 { font-size: 1.02rem; }
+    .md-content ul, .md-content ol { margin: 0.4rem 0 0.8rem 1.35rem; }
+    .md-content ul { list-style: disc; }
+    .md-content ol { list-style: decimal; }
+    .md-content li { margin: 0.25rem 0; }
+    .md-content blockquote {
+      border-left: 3px solid var(--accent);
+      padding: 0.35rem 0.85rem;
+      margin: 0.65rem 0;
+      color: var(--muted);
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    .md-content code.inline-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.35rem;
+      color: var(--accent);
+    }
+    .md-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.84rem;
+      display: block;
+      overflow-x: auto;
+    }
+    .md-content th, .md-content td {
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.65rem;
+      text-align: left;
+    }
+    .md-content th {
+      background: var(--surface-2);
+      font-weight: 600;
+    }
+
+    /* Encuadre 9:16 dentro del panel Artifact */
+    .preview-frame-916 {
+      aspect-ratio: 9 / 16;
+      height: 100%;
+      max-height: 100%;
+      width: auto;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+    .preview-frame-free {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Contenedor global de notificaciones Toast (reemplaza alert()) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Input global oculto para subir .html directo al Artifact -->
+  <input id="global-html-upload" type="file" accept=".html,.htm,text/html" class="hidden" />
+  <!-- Input oculto para adjuntar archivo en el compositor (.html, .md, .txt) -->
+  <input id="composer-file-input" type="file" accept=".html,.htm,.md,.txt,text/plain,text/html" class="hidden" />
+
+  <!-- OVERLAY DEL DRAWER LATERAL -->
+  <div id="drawer-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-[2px] z-[70] hidden transition-opacity"></div>
+
+  <!-- MENÚ LATERAL (DRAWER) -->
+  <aside id="sidebar-drawer" class="fixed top-0 left-0 bottom-0 w-[290px] max-w-[85vw] z-[80] flex flex-col border-r transform -translate-x-full transition-transform duration-200 ease-out" style="background: var(--surface); border-color: var(--border);">
+    <!-- Cabecera del Drawer -->
+    <div class="p-3.5 border-b flex items-center justify-between" style="border-color: var(--border);">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: rgba(217,119,87,0.14); border: 1px solid rgba(217,119,87,0.35);">
+          <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L14.4 9.6L21.5 12L14.4 14.4L12 21.5L9.6 14.4L2.5 12L9.6 9.6L12 2.5Z" fill="url(#yumyGradSide)"/>
+            <defs>
+              <linearGradient id="yumyGradSide" x1="2.5" y1="2.5" x2="21.5" y2="21.5" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f3a469"/>
+                <stop offset="0.55" stop-color="#d97757"/>
+                <stop offset="1" stop-color="#8b5cf6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-sm font-bold flex items-center gap-1.5">
+            Yumy IA
+            <span class="badge-promax text-[9px] font-extrabold px-1.5 py-0.5 rounded-md tracking-wide uppercase">Pro Max</span>
+          </div>
+          <div class="text-[11px]" style="color: var(--muted);">Tu estudio creativo IA</div>
+        </div>
+      </div>
+      <button id="btn-close-drawer" type="button" class="p-2 rounded-lg hover:opacity-80 transition" style="color: var(--muted);" aria-label="Cerrar menú">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Contenido con scroll del Drawer -->
+    <div class="flex-1 overflow-y-auto p-3 flex flex-col gap-3">
+      <!-- Botón Nuevo Chat -->
+      <button id="btn-new-chat" type="button" class="w-full py-2.5 px-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 text-white transition active:scale-[0.98]" style="background: var(--accent);">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        Nuevo chat
+      </button>
+
+      <!-- Accesos rápidos -->
+      <div class="flex flex-col gap-1.5">
+        <div class="text-[10px] font-bold uppercase tracking-wider px-1" style="color: var(--muted);">Accesos rápidos</div>
+        <button id="btn-quick-demo" type="button" class="w-full text-left px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 hover:opacity-90 transition active:scale-[0.99]" style="background: var(--surface-2); border-color: var(--border); color: var(--text);">
+          <span class="text-sm">☄️</span>
+          <span class="truncate">Demo: Carancas 9:16 (2D/2.5D/3D)</span>
+        </button>
+        <button id="btn-quick-upload-html" type="button" class="w-full text-left px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 hover:opacity-90 transition active:scale-[0.99]" style="background: var(--surface-2); border-color: var(--border); color: var(--text);">
+          <span class="text-sm">🎬</span>
+          <span class="truncate">Subir .html de Claude → MP4</span>
+        </button>
+      </div>
+
+      <!-- Historial de conversaciones -->
+      <div class="flex flex-col gap-1.5">
+        <div class="text-[10px] font-bold uppercase tracking-wider px-1" style="color: var(--muted);">Historial</div>
+        <div id="chat-history-list" class="flex flex-col gap-1"></div>
+      </div>
+
+      <!-- Instrucciones personalizadas (tipo Projects) -->
+      <details class="rounded-xl border overflow-hidden" style="background: var(--surface-2); border-color: var(--border);">
+        <summary class="px-3 py-2.5 text-xs font-semibold cursor-pointer flex items-center justify-between list-none select-none">
+          <span class="flex items-center gap-1.5">📌 Instrucciones personalizadas</span>
+          <span class="text-[10px]" style="color: var(--muted);">▼</span>
+        </summary>
+        <div class="px-3 pb-3 pt-1 flex flex-col gap-2">
+          <textarea id="custom-instructions-input" rows="3" placeholder="Ej.: Háblame con tono cercano peruano, usa ejemplos simples y siempre sugiere ganchos virales..." class="w-full rounded-lg border p-2 text-xs focus:outline-none resize-none" style="background: var(--bg); border-color: var(--border); color: var(--text);"></textarea>
+          <button id="btn-save-instructions" type="button" class="py-1.5 px-3 rounded-lg text-[11px] font-semibold text-white transition active:scale-95" style="background: var(--accent);">Guardar instrucciones</button>
+        </div>
+      </details>
+
+      <!-- Configuración avanzada -->
+      <details class="rounded-xl border overflow-hidden" style="background: var(--surface-2); border-color: var(--border);">
+        <summary class="px-3 py-2.5 text-xs font-semibold cursor-pointer flex items-center justify-between list-none select-none">
+          <span class="flex items-center gap-1.5">⚙️ Configuración avanzada</span>
+          <span class="text-[10px]" style="color: var(--muted);">▼</span>
+        </summary>
+        <div class="px-3 pb-3 pt-1 flex flex-col gap-2.5">
+          <div>
+            <label for="api-key-input" class="block text-[11px] font-medium mb-1" style="color: var(--muted);">Gemini API key opcional (solo en este dispositivo)</label>
+            <input id="api-key-input" type="password" placeholder="Pega tu clave si alojas en Netlify..." class="w-full rounded-lg border px-2.5 py-1.5 text-xs font-mono focus:outline-none" style="background: var(--bg); border-color: var(--border); color: var(--text);" />
+            <div class="flex items-center gap-1.5 mt-1.5">
+              <button id="btn-save-apikey" type="button" class="flex-1 py-1.5 rounded-lg text-[11px] font-semibold text-white transition active:scale-95" style="background: var(--accent);">Guardar clave</button>
+              <button id="btn-clear-apikey" type="button" class="py-1.5 px-2.5 rounded-lg text-[11px] font-semibold border transition" style="border-color: var(--border); color: var(--muted);">Limpiar</button>
+            </div>
+          </div>
+
+          <button id="btn-toggle-theme" type="button" class="w-full py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-between transition" style="background: var(--bg); border-color: var(--border); color: var(--text);">
+            <span>Tema de interfaz</span>
+            <span id="theme-label" class="font-bold" style="color: var(--accent);">Oscuro</span>
+          </button>
+        </div>
+      </details>
+    </div>
+
+    <!-- Pie del Drawer -->
+    <div class="p-3 border-t text-[10px] text-center" style="border-color: var(--border); color: var(--muted);">
+      Guardado local en tu navegador · Yumy IA Pro Max
+    </div>
+  </aside>
+
+  <!-- CONTENEDOR PRINCIPAL APP (100dvh para móvil) -->
+  <div class="flex flex-col h-[100dvh] w-full overflow-hidden">
+
+    <!-- HEADER COMPACTO -->
+    <header class="shrink-0 z-30 border-b px-2.5 sm:px-4 py-2 flex items-center justify-between gap-2" style="background: var(--surface); border-color: var(--border);">
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- Botón menú drawer -->
+        <button id="btn-open-drawer" type="button" class="p-2 rounded-xl border shrink-0 transition active:scale-95" style="border-color: var(--border); background: var(--surface-2); color: var(--text);" aria-label="Abrir menú">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h12"/>
+          </svg>
+        </button>
+
+        <!-- Logo Yumy IA Pro Max -->
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(217,119,87,0.14); border: 1px solid rgba(217,119,87,0.35);">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2.5L14.4 9.6L21.5 12L14.4 14.4L12 21.5L9.6 14.4L2.5 12L9.6 9.6L12 2.5Z" fill="url(#yumyGradTop)"/>
+              <defs>
+                <linearGradient id="yumyGradTop" x1="2.5" y1="2.5" x2="21.5" y2="21.5" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#f3a469"/>
+                  <stop offset="0.55" stop-color="#d97757"/>
+                  <stop offset="1" stop-color="#8b5cf6"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="flex items-center gap-1.5 truncate">
+            <span class="font-bold text-sm tracking-tight truncate">Yumy IA</span>
+            <span class="badge-promax text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wide shrink-0">Pro Max</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controles derechos del Header -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Selector rápido de modo (visible en escritorio/tablet) -->
+        <select id="header-mode-select" class="hidden sm:block rounded-lg border px-2.5 py-1.5 text-xs font-semibold focus:outline-none cursor-pointer" style="background: var(--surface-2); border-color: var(--border); color: var(--text);">
+          <option value="general">General</option>
+          <option value="reel">Reel 9:16</option>
+          <option value="artifact">Artifact</option>
+        </select>
+
+        <!-- Toggle pestañas Chat | Artifact (móvil) -->
+        <div id="mobile-tab-toggle" class="flex lg:hidden p-0.5 rounded-xl border" style="background: var(--bg); border-color: var(--border);">
+          <button id="tab-btn-chat" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition text-white" style="background: var(--accent);">
+            Chat
+          </button>
+          <button id="tab-btn-artifact" type="button" class="relative px-2.5 py-1 rounded-lg text-[11px] font-bold transition" style="color: var(--muted);">
+            Artifact
+            <span id="artifact-tab-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full artifact-glow" style="background: var(--accent); border: 2px solid var(--surface);"></span>
+          </button>
+        </div>
+
+        <!-- Botón mostrar/ocultar Artifact (solo escritorio) -->
+        <button id="btn-desktop-toggle-artifact" type="button" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition active:scale-95" style="background: var(--surface-2); border-color: var(--border); color: var(--text);">
+          <svg class="w-3.5 h-3.5" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <path d="M14 4v16"/>
+          </svg>
+          <span id="desktop-artifact-btn-label">Artifact</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ÁREA DIVIDIDA: CHAT + ARTIFACT -->
+    <main class="flex-1 flex min-h-0 overflow-hidden relative">
+
+      <!-- ==================== PANEL CHAT ==================== -->
+      <section id="chat-panel" class="flex-1 flex flex-col min-w-0 min-h-0 transition-all duration-200">
+        <!-- Lista de mensajes / Bienvenida -->
+        <div id="messages-scroll" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4">
+          <div id="messages-container" class="max-w-3xl mx-auto flex flex-col gap-4">
+
+            <!-- Pantalla de Bienvenida -->
+            <div id="welcome-screen" class="flex flex-col items-center justify-center text-center py-8 sm:py-14 px-2">
+              <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 shadow-lg" style="background: rgba(217,119,87,0.12); border: 1px solid rgba(217,119,87,0.35);">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2.5L14.4 9.6L21.5 12L14.4 14.4L12 21.5L9.6 14.4L2.5 12L9.6 9.6L12 2.5Z" fill="url(#yumyGradWelcome)"/>
+                  <defs>
+                    <linearGradient id="yumyGradWelcome" x1="2.5" y1="2.5" x2="21.5" y2="21.5" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#f3a469"/>
+                      <stop offset="0.55" stop-color="#d97757"/>
+                      <stop offset="1" stop-color="#8b5cf6"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <h1 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight mb-2">
+                ¿En qué te ayudo hoy?
+              </h1>
+              <p class="text-sm max-w-md mb-6" style="color: var(--muted);">
+                Pregunta lo que quieras, crea animaciones verticales <strong style="color: var(--text);">9:16</strong> o exporta tus HTML de Claude directo a <strong style="color: var(--text);">MP4 en 1 click</strong>.
+              </p>
+
+              <!-- Chips / Tarjetas de inicio rápido -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-xl text-left">
+                <button type="button" data-prompt="¿Por qué el cielo es azul? Explícalo fácil" data-mode="general" class="quick-chip p-3.5 rounded-2xl border text-xs sm:text-[13px] font-medium hover:opacity-90 transition active:scale-[0.98] flex items-start gap-2.5" style="background: var(--surface); border-color: var(--border);">
+                  <span class="text-base shrink-0">🌤️</span>
+                  <span>¿Por qué el cielo es azul? Explícalo fácil</span>
+                </button>
+                <button type="button" data-prompt="Dame 5 ideas de Reels curiosos del Perú" data-mode="general" class="quick-chip p-3.5 rounded-2xl border text-xs sm:text-[13px] font-medium hover:opacity-90 transition active:scale-[0.98] flex items-start gap-2.5" style="background: var(--surface); border-color: var(--border);">
+                  <span class="text-base shrink-0">🇵🇪</span>
+                  <span>Dame 5 ideas de Reels curiosos del Perú</span>
+                </button>
+                <button type="button" data-prompt="Crea un Reel 9:16 animado sobre los agujeros negros" data-mode="reel" class="quick-chip p-3.5 rounded-2xl border text-xs sm:text-[13px] font-medium hover:opacity-90 transition active:scale-[0.98] flex items-start gap-2.5" style="background: var(--surface); border-color: var(--border);">
+                  <span class="text-base shrink-0">🕳️</span>
+                  <span>Crea un Reel 9:16 animado sobre los agujeros negros</span>
+                </button>
+                <button id="btn-welcome-demo" type="button" class="p-3.5 rounded-2xl border text-xs sm:text-[13px] font-semibold hover:opacity-90 transition active:scale-[0.98] flex items-start gap-2.5" style="background: rgba(217,119,87,0.12); border-color: rgba(217,119,87,0.4);">
+                  <span class="text-base shrink-0">☄️</span>
+                  <span>Cargar Demo: Meteorito de Carancas (MP4)</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- COMPOSITOR INFERIOR -->
+        <div class="shrink-0 px-3 sm:px-6 pb-3 pt-1.5">
+          <div class="max-w-3xl mx-auto">
+            <!-- Chip de archivo adjunto si existe -->
+            <div id="attached-file-bar" class="hidden mb-2 px-3 py-1.5 rounded-xl border text-xs flex items-center justify-between gap-2" style="background: var(--surface); border-color: var(--border);">
+              <span class="truncate flex items-center gap-1.5">
+                <span>📎</span>
+                <span id="attached-file-name" class="font-medium truncate">archivo.txt</span>
+              </span>
+              <button id="btn-remove-attachment" type="button" class="text-xs font-bold px-1.5 py-0.5 rounded hover:opacity-75" style="color: var(--accent);">Quitar</button>
+            </div>
+
+            <!-- Caja del compositor -->
+            <div class="rounded-2xl border shadow-lg p-2 sm:p-2.5 flex flex-col gap-2" style="background: var(--surface); border-color: var(--border);">
+              <textarea id="composer-input" rows="1" placeholder="Escribe tu pregunta o pide un Reel 9:16 animado..." class="w-full bg-transparent resize-none focus:outline-none text-sm sm:text-[15px] leading-snug px-1.5 pt-0.5 max-h-36" style="color: var(--text);"></textarea>
+
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <!-- Adjuntar archivo -->
+                  <button id="btn-attach-file" type="button" class="p-2 rounded-xl border transition active:scale-95 shrink-0" style="background: var(--surface-2); border-color: var(--border); color: var(--muted);" title="Adjuntar .html, .md o .txt">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+                    </svg>
+                  </button>
+
+                  <!-- Selector compacto de modo -->
+                  <select id="composer-mode-select" class="rounded-xl border px-2.5 py-1.5 text-xs font-semibold focus:outline-none cursor-pointer truncate max-w-[140px]" style="background: var(--surface-2); border-color: var(--border); color: var(--text);">
+                    <option value="general">Modo: General</option>
+                    <option value="reel">Modo: Reel 9:16</option>
+                    <option value="artifact">Modo: Artifact</option>
+                  </select>
+                </div>
+
+                <!-- Botón enviar -->
+                <button id="btn-send-msg" type="button" class="p-2.5 rounded-xl text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed shrink-0" style="background: var(--accent);" aria-label="Enviar mensaje">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 5l7 7-7 7"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <p class="text-[10px] text-center mt-1.5" style="color: var(--muted);">
+              Yumy IA Pro Max puede cometer errores. Verifica datos importantes.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL ARTIFACT + MP4 ==================== -->
+      <aside id="artifact-panel" class="hidden lg:hidden flex-col border-l min-w-0 min-h-0 w-full lg:w-[48%] xl:w-[50%] shrink-0" style="background: var(--surface); border-color: var(--border);">
+        <!-- Barra superior del Artifact -->
+        <div class="shrink-0 px-3 py-2 border-b flex items-center justify-between gap-2" style="border-color: var(--border);">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="artifact-title" class="text-xs sm:text-sm font-bold truncate">Sin Artifact abierto</span>
+              <span id="artifact-type-badge" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0" style="background: rgba(217,119,87,0.18); color: var(--accent);">HTML</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <!-- Sub-pestañas Vista Previa | Código -->
+            <div class="flex p-0.5 rounded-lg border" style="background: var(--bg); border-color: var(--border);">
+              <button id="art-subtab-preview" type="button" class="px-2 py-1 rounded text-[11px] font-semibold text-white" style="background: var(--accent);">Vista Previa</button>
+              <button id="art-subtab-code" type="button" class="px-2 py-1 rounded text-[11px] font-semibold" style="color: var(--muted);">Código</button>
+            </div>
+
+            <!-- Cerrar panel en escritorio -->
+            <button id="btn-close-artifact-desktop" type="button" class="hidden lg:flex p-1.5 rounded-lg hover:opacity-80" style="color: var(--muted);" aria-label="Cerrar Artifact">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de herramientas compacta -->
+        <div class="shrink-0 px-3 py-2 border-b flex flex-wrap items-center justify-between gap-2 text-[11px]" style="background: var(--surface-2); border-color: var(--border);">
+          <div class="flex items-center gap-1.5">
+            <button id="btn-art-upload" type="button" class="px-2.5 py-1.5 rounded-lg border font-semibold flex items-center gap-1 active:scale-95 transition" style="background: var(--surface); border-color: var(--border); color: var(--text);">
+              📂 Subir .html
+            </button>
+            <button id="btn-art-restart" type="button" class="px-2 py-1.5 rounded-lg border font-semibold active:scale-95 transition" style="background: var(--surface); border-color: var(--border); color: var(--text);" title="Reiniciar animación">
+              ↻
+            </button>
+            <button id="btn-art-playpause" type="button" class="px-2 py-1.5 rounded-lg border font-semibold active:scale-95 transition" style="background: var(--surface); border-color: var(--border); color: var(--text);" title="Pausar / Reanudar">
+              ⏯
+            </button>
+          </div>
+
+          <!-- Toggle 9:16 | Libre -->
+          <div class="flex p-0.5 rounded-lg border" style="background: var(--bg); border-color: var(--border);">
+            <button id="btn-frame-916" type="button" class="px-2 py-1 rounded text-[10px] font-bold text-white" style="background: var(--accent);">9:16 Reel</button>
+            <button id="btn-frame-free" type="button" class="px-2 py-1 rounded text-[10px] font-bold" style="color: var(--muted);">Libre</button>
+          </div>
+        </div>
+
+        <!-- Cuerpo del Artifact: Vista Previa o Código -->
+        <div class="flex-1 min-h-0 relative overflow-hidden" style="background: #0b0b0c;">
+          <!-- Vista Previa -->
+          <div id="artifact-preview-pane" class="w-full h-full flex items-center justify-center p-2 sm:p-3 overflow-hidden">
+            <div id="artifact-empty-state" class="text-center max-w-xs p-5">
+              <div class="text-3xl mb-2">✨</div>
+              <p class="text-sm font-semibold text-white mb-1">Panel Artifact vacío</p>
+              <p class="text-xs text-stone-400 mb-4">Pídele un Reel 9:16 a Yumy, sube un .html de Claude o abre la demo de Carancas.</p>
+              <button id="btn-empty-open-demo" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white transition active:scale-95" style="background: var(--accent);">
+                Abrir Demo: Carancas
+              </button>
+            </div>
+            <iframe
+              id="artifact-iframe"
+              title="Vista previa del Artifact"
+              class="hidden preview-frame-916 rounded-xl border-0 bg-[#0b0b0c] shadow-2xl"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals"
+              allow="autoplay"
+            ></iframe>
+          </div>
+
+          <!-- Vista Código -->
+          <div id="artifact-code-pane" class="hidden w-full h-full flex flex-col" style="background: var(--code-bg);">
+            <div class="shrink-0 px-3 py-2 border-b flex items-center justify-end gap-2" style="border-color: #2b2b28;">
+              <button id="btn-copy-art-code" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-800 text-stone-200 hover:bg-stone-700 transition">Copiar código</button>
+              <button id="btn-download-art-html" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white transition" style="background: var(--accent);">Descargar .html</button>
+            </div>
+            <pre class="flex-1 overflow-auto p-3 text-[11.5px] leading-relaxed font-mono text-stone-200 m-0"><code id="artifact-code-display"></code></pre>
+          </div>
+        </div>
+
+        <!-- Barra inferior de Exportación Directa a MP4 (1 Click) -->
+        <div class="shrink-0 p-3 border-t flex flex-col gap-2" style="background: var(--surface); border-color: var(--border);">
+          <div class="grid grid-cols-3 gap-1.5">
+            <select id="export-res" class="rounded-lg border px-2 py-1.5 text-[11px] font-semibold focus:outline-none" style="background: var(--surface-2); border-color: var(--border); color: var(--text);">
+              <option value="540x960">540×960 (Rápido)</option>
+              <option value="720x1280" selected>720×1280 (HD)</option>
+              <option value="1080x1920">1080×1920 (Full)</option>
+            </select>
+            <select id="export-duration" class="rounded-lg border px-2 py-1.5 text-[11px] font-semibold focus:outline-none" style="background: var(--surface-2); border-color: var(--border); color: var(--text);">
+              <option value="5">5 seg</option>
+              <option value="10">10 seg</option>
+              <option value="15" selected>15 seg</option>
+              <option value="30">30 seg</option>
+              <option value="45">45 seg</option>
+            </select>
+            <select id="export-fps" class="rounded-lg border px-2 py-1.5 text-[11px] font-semibold focus:outline-none" style="background: var(--surface-2); border-color: var(--border); color: var(--text);">
+              <option value="30" selected>30 FPS</option>
+              <option value="24">24 FPS</option>
+            </select>
+          </div>
+
+          <!-- Progreso de exportación MP4 -->
+          <div id="export-progress-box" class="hidden rounded-xl border p-2.5 flex flex-col gap-1.5" style="background: var(--bg); border-color: rgba(217,119,87,0.45);">
+            <div class="flex items-center justify-between text-[11px] font-semibold">
+              <span id="export-status-text" style="color: var(--accent);">Renderizando fotograma 0 de 450</span>
+              <span id="export-percent-text" class="font-mono">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--surface-2);">
+              <div id="export-progress-bar" class="h-full rounded-full transition-all duration-150" style="width: 0%; background: linear-gradient(90deg, #d97757, #e59a4a, #8b5cf6);"></div>
+            </div>
+            <div class="flex justify-end">
+              <button id="btn-cancel-export" type="button" class="text-[11px] font-bold text-red-400 hover:text-red-300 px-2 py-0.5">Cancelar</button>
+            </div>
+          </div>
+
+          <!-- Botón principal 1 Click -->
+          <button id="btn-export-mp4" type="button" class="w-full py-2.5 px-4 rounded-xl text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed" style="background: linear-gradient(135deg, #d97757 0%, #c96442 60%, #8b5cf6 100%);">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            Descargar MP4 (1 Click)
+          </button>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- MODAL DE VIDEO EXPORTADO LISTO PARA GUARDAR -->
+  <div id="export-modal" class="fixed inset-0 z-[100] hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl border p-4 flex flex-col gap-3 shadow-2xl" style="background: var(--surface); border-color: var(--border);">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold flex items-center gap-1.5">✅ Video listo</h3>
+          <p id="modal-export-info" class="text-[11px]" style="color: var(--muted);">Formato MP4</p>
+        </div>
+        <button id="btn-close-export-modal" type="button" class="p-1.5 rounded-lg hover:opacity-75" style="color: var(--muted);">✕</button>
+      </div>
+      <div class="w-full max-h-[52vh] rounded-xl overflow-hidden bg-black border flex items-center justify-center" style="border-color: var(--border);">
+        <video id="modal-video-preview" controls playsinline class="max-h-[52vh] w-auto"></video>
+      </div>
+      <a id="btn-modal-save-mp4" href="#" download="yumy-reel-9x16.mp4" class="w-full py-3 rounded-xl text-center text-white font-bold text-sm transition active:scale-[0.98]" style="background: var(--accent);">
+        Guardar MP4
+      </a>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * YUMY IA PRO MAX
+     * Aplicación web autocontenida con Gemini API, historial local,
+     * Artifacts interactivos y exportación directa a MP4 (1 Click).
+     *************************************************************************/
+
+    const STORAGE_KEYS = {
+      CHATS: 'yumy_promax_chats_v1',
+      ACTIVE_CHAT: 'yumy_promax_active_chat_v1',
+      INSTRUCTIONS: 'yumy_promax_instructions_v1',
+      API_KEY: 'yumy_promax_api_key_v1',
+      THEME: 'yumy_promax_theme_v1'
+    };
+
+    // Estado de la aplicación
+    let chats = [];
+    let activeChatId = null;
+    let currentMode = 'general'; // 'general' | 'reel' | 'artifact'
+    let isGenerating = false;
+    let pendingAttachment = null; // { name, content, isHtml }
+    let currentArtifact = null; // { title, code, type }
+    let isArtifactPaused = false;
+    let isExporting = false;
+    let cancelExportFlag = false;
+    let lastExportBlobUrl = null;
+    let desktopArtifactOpen = false;
+    let mobileActiveTab = 'chat'; // 'chat' | 'artifact'
+
+    // Referencias DOM
+    const toastContainer = document.getElementById('toast-container');
+    const drawerBackdrop = document.getElementById('drawer-backdrop');
+    const sidebarDrawer = document.getElementById('sidebar-drawer');
+    const btnOpenDrawer = document.getElementById('btn-open-drawer');
+    const btnCloseDrawer = document.getElementById('btn-close-drawer');
+    const btnNewChat = document.getElementById('btn-new-chat');
+    const btnQuickDemo = document.getElementById('btn-quick-demo');
+    const btnQuickUploadHtml = document.getElementById('btn-quick-upload-html');
+    const chatHistoryList = document.getElementById('chat-history-list');
+    const customInstructionsInput = document.getElementById('custom-instructions-input');
+    const btnSaveInstructions = document.getElementById('btn-save-instructions');
+    const apiKeyInput = document.getElementById('api-key-input');
+    const btnSaveApiKey = document.getElementById('btn-save-apikey');
+    const btnClearApiKey = document.getElementById('btn-clear-apikey');
+    const btnToggleTheme = document.getElementById('btn-toggle-theme');
+    const themeLabel = document.getElementById('theme-label');
+
+    const headerModeSelect = document.getElementById('header-mode-select');
+    const composerModeSelect = document.getElementById('composer-mode-select');
+    const tabBtnChat = document.getElementById('tab-btn-chat');
+    const tabBtnArtifact = document.getElementById('tab-btn-artifact');
+    const artifactTabDot = document.getElementById('artifact-tab-dot');
+    const btnDesktopToggleArtifact = document.getElementById('btn-desktop-toggle-artifact');
+    const btnCloseArtifactDesktop = document.getElementById('btn-close-artifact-desktop');
+
+    const chatPanel = document.getElementById('chat-panel');
+    const artifactPanel = document.getElementById('artifact-panel');
+    const messagesScroll = document.getElementById('messages-scroll');
+    const messagesContainer = document.getElementById('messages-container');
+    const welcomeScreen = document.getElementById('welcome-screen');
+    const btnWelcomeDemo = document.getElementById('btn-welcome-demo');
+
+    const composerInput = document.getElementById('composer-input');
+    const btnSendMsg = document.getElementById('btn-send-msg');
+    const btnAttachFile = document.getElementById('btn-attach-file');
+    const composerFileInput = document.getElementById('composer-file-input');
+    const attachedFileBar = document.getElementById('attached-file-bar');
+    const attachedFileName = document.getElementById('attached-file-name');
+    const btnRemoveAttachment = document.getElementById('btn-remove-attachment');
+    const globalHtmlUpload = document.getElementById('global-html-upload');
+
+    const artifactTitle = document.getElementById('artifact-title');
+    const artifactTypeBadge = document.getElementById('artifact-type-badge');
+    const artSubtabPreview = document.getElementById('art-subtab-preview');
+    const artSubtabCode = document.getElementById('art-subtab-code');
+    const artifactPreviewPane = document.getElementById('artifact-preview-pane');
+    const artifactCodePane = document.getElementById('artifact-code-pane');
+    const artifactEmptyState = document.getElementById('artifact-empty-state');
+    const btnEmptyOpenDemo = document.getElementById('btn-empty-open-demo');
+    const artifactIframe = document.getElementById('artifact-iframe');
+    const artifactCodeDisplay = document.getElementById('artifact-code-display');
+    const btnCopyArtCode = document.getElementById('btn-copy-art-code');
+    const btnDownloadArtHtml = document.getElementById('btn-download-art-html');
+    const btnArtUpload = document.getElementById('btn-art-upload');
+    const btnArtRestart = document.getElementById('btn-art-restart');
+    const btnArtPlayPause = document.getElementById('btn-art-playpause');
+    const btnFrame916 = document.getElementById('btn-frame-916');
+    const btnFrameFree = document.getElementById('btn-frame-free');
+
+    const exportRes = document.getElementById('export-res');
+    const exportDuration = document.getElementById('export-duration');
+    const exportFps = document.getElementById('export-fps');
+    const btnExportMp4 = document.getElementById('btn-export-mp4');
+    const exportProgressBox = document.getElementById('export-progress-box');
+    const exportStatusText = document.getElementById('export-status-text');
+    const exportPercentText = document.getElementById('export-percent-text');
+    const exportProgressBar = document.getElementById('export-progress-bar');
+    const btnCancelExport = document.getElementById('btn-cancel-export');
+
+    const exportModal = document.getElementById('export-modal');
+    const modalExportInfo = document.getElementById('modal-export-info');
+    const modalVideoPreview = document.getElementById('modal-video-preview');
+    const btnModalSaveMp4 = document.getElementById('btn-modal-save-mp4');
+    const btnCloseExportModal = document.getElementById('btn-close-export-modal');
+
+    // -----------------------------------------------------------------------
+    // 1. UTILIDADES GENERALES (Toast, Copiar compatible iFrame, Sanitizar)
+    // -----------------------------------------------------------------------
+    function showToast(msg, type = 'info') {
+      const palette = {
+        info: 'bg-[#1e1e1c] border-[#3a3a35] text-[#f4f3ef]',
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+        warn: 'bg-amber-950/95 border-amber-500/50 text-amber-100',
+        error: 'bg-red-950/95 border-red-500/50 text-red-100'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl backdrop-blur-md transition-all duration-300 ${palette[type] || palette.info}`;
+      el.textContent = msg;
+      toastContainer.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 280);
+      }, 3400);
+    }
+
+    function copyTextSafe(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Copiado al portapapeles', 'success');
+      } catch (e) {
+        showToast('No se pudo copiar automáticamente', 'warn');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function uid() {
+      return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. DEMO INTEGRADA: "Meteorito de Carancas (Puno, 2007)" — 9:16 (720x1280)
+    //    Con window.setAnimTime(seconds) determinístico (3D / 2.5D / 2D)
+    // -----------------------------------------------------------------------
+    function getCarancasDemoHtml() {
+      return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Meteorito de Carancas (Puno, 2007) — 9:16</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #090a10;
+    display: flex; align-items: center; justify-content: center;
+    font-family: Inter, system-ui, sans-serif;
+  }
+  canvas {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+</style>
+</head>
+<body>
+<canvas id="c" width="720" height="1280"></canvas>
+<script>
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const W = 720, H = 1280;
+  const CYCLE = 15; // Ciclo de 15s (0-5s 3D, 5-10s 2.5D, 10-15s 2D)
+
+  // Datos precalculados determinísticos
+  const stars = Array.from({ length: 120 }, (_, i) => ({
+    x: ((i * 197.3) % W),
+    y: ((i * 89.7) % (H * 0.68)),
+    r: (i % 3) * 0.9 + 0.8,
+    p: i * 1.43
+  }));
+
+  const rockPoly = Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * Math.PI * 2;
+    const rad = 0.78 + Math.sin(i * 2.9) * 0.16 + Math.cos(i * 4.7) * 0.08;
+    return { a, rad };
+  });
+
+  function drawRoundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+    else ctx.rect(x, y, w, h);
+  }
+
+  function drawTopHUD(sceneLabel, colorHex) {
+    // Badge ubicación
+    drawRoundedRect(38, 46, 260, 44, 22);
+    ctx.fillStyle = 'rgba(217, 119, 87, 0.92)';
+    ctx.fill();
+    ctx.fillStyle = '#141413';
+    ctx.font = '800 20px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('PUNO, PERÚ · 2007', 168, 68);
+
+    // Badge estilo de escena (3D / 2.5D / 2D)
+    drawRoundedRect(W - 188, 46, 150, 44, 22);
+    ctx.fillStyle = 'rgba(20, 20, 19, 0.85)';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = colorHex;
+    ctx.stroke();
+    ctx.fillStyle = colorHex;
+    ctx.font = '800 21px Inter, system-ui, sans-serif';
+    ctx.fillText(sceneLabel, W - 113, 68);
+  }
+
+  function drawKineticCaption(topLine, highlight, highColor, bottomLine) {
+    const boxY = 1045;
+    drawRoundedRect(36, boxY - 82, W - 72, bottomLine ? 162 : 108, 26);
+    ctx.fillStyle = 'rgba(14, 14, 13, 0.82)';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(217, 119, 87, 0.55)';
+    ctx.stroke();
+
+    ctx.font = '900 42px Inter, system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    const y1 = bottomLine ? boxY - 26 : boxY - 2;
+
+    if (highlight && topLine.includes(highlight)) {
+      const parts = topLine.split(highlight);
+      const w0 = ctx.measureText(parts[0]).width;
+      const w1 = ctx.measureText(highlight).width;
+      const w2 = ctx.measureText(parts[1] || '').width;
+      const sx = W / 2 - (w0 + w1 + w2) / 2;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#f4f3ef';
+      ctx.fillText(parts[0], sx, y1);
+      ctx.fillStyle = highColor;
+      ctx.fillText(highlight, sx + w0, y1);
+      ctx.fillStyle = '#f4f3ef';
+      ctx.fillText(parts[1] || '', sx + w0 + w1, y1);
+    } else {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f4f3ef';
+      ctx.fillText(topLine, W / 2, y1);
+    }
+
+    if (bottomLine) {
+      ctx.textAlign = 'center';
+      ctx.font = '700 28px Inter, system-ui, sans-serif';
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText(bottomLine, W / 2, boxY + 38);
+    }
+  }
+
+  function renderFrame(seconds) {
+    const t = ((seconds % CYCLE) + CYCLE) % CYCLE;
+    ctx.save();
+
+    if (t < 5) {
+      // ================== ESCENA 1: 0s–5s (ESTILO 3D EN PERSPECTIVA) ==================
+      const p = t / 5;
+      const impactT = Math.max(0, (p - 0.72) / 0.28);
+      const shakeX = impactT > 0 ? Math.sin(impactT * 52) * 20 * (1 - impactT) : 0;
+      const shakeY = impactT > 0 ? Math.cos(impactT * 44) * 14 * (1 - impactT) : 0;
+      ctx.translate(shakeX, shakeY);
+
+      // Cielo nocturno del altiplano
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#050712');
+      sky.addColorStop(0.55, '#101830');
+      sky.addColorStop(0.8, '#211c26');
+      sky.addColorStop(1, '#140e0f');
+      ctx.fillStyle = sky;
+      ctx.fillRect(-30, -30, W + 60, H + 60);
+
+      // Estrellas
+      for (const s of stars) {
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.2 + s.p));
+        ctx.fillStyle = 'rgba(255,250,240,' + (tw * 0.9) + ')';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Perspectiva suelo altiplánico
+      const horizonY = 860;
+      ctx.fillStyle = '#181316';
+      ctx.fillRect(-30, horizonY, W + 60, H - horizonY + 40);
+
+      // Líneas de perspectiva hacia el punto de fuga
+      ctx.strokeStyle = 'rgba(217, 119, 87, 0.14)';
+      ctx.lineWidth = 2;
+      for (let i = -5; i <= 5; i++) {
+        ctx.beginPath();
+        ctx.moveTo(W / 2 + i * 26, horizonY);
+        ctx.lineTo(W / 2 + i * 220, H + 20);
+        ctx.stroke();
+      }
+
+      // Cordillera lejana
+      ctx.fillStyle = '#0e1323';
+      ctx.beginPath();
+      ctx.moveTo(-20, horizonY);
+      ctx.lineTo(130, 740);
+      ctx.lineTo(290, 810);
+      ctx.lineTo(480, 715);
+      ctx.lineTo(630, 795);
+      ctx.lineTo(W + 20, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      if (p < 0.74) {
+        const fall = p / 0.74;
+        const mx = 110 + fall * 250;
+        const my = 120 + fall * fall * 760;
+        const rad = 28 + fall * 48;
+
+        // Cola de partículas incandescentes
+        for (let i = 0; i < 28; i++) {
+          const f = i / 28;
+          const px = mx - f * 220 + Math.sin(t * 25 + i) * 12;
+          const py = my - f * 280 + Math.cos(t * 19 + i) * 9;
+          const pr = rad * (1 - f * 0.85) * 1.15;
+          const g = ctx.createRadialGradient(px, py, 2, px, py, pr);
+          g.addColorStop(0, 'rgba(255, 245, 200,' + ((1 - f) * 0.85) + ')');
+          g.addColorStop(0.5, 'rgba(249, 115, 22,' + ((1 - f) * 0.6) + ')');
+          g.addColorStop(1, 'rgba(249, 115, 22, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Meteorito rocoso facetado girando
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(t * 2.5);
+        ctx.beginPath();
+        rockPoly.forEach((pt, idx) => {
+          const rx = Math.cos(pt.a) * rad * pt.rad;
+          const ry = Math.sin(pt.a) * rad * pt.rad;
+          if (idx === 0) ctx.moveTo(rx, ry);
+          else ctx.lineTo(rx, ry);
+        });
+        ctx.closePath();
+        const rg = ctx.createRadialGradient(-rad * 0.3, -rad * 0.3, rad * 0.1, 0, 0, rad);
+        rg.addColorStop(0, '#fed7aa');
+        rg.addColorStop(0.38, '#b45309');
+        rg.addColorStop(0.76, '#431407');
+        rg.addColorStop(1, '#1c1917');
+        ctx.fillStyle = rg;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.9)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        // Destello y onda expansiva 3D en el suelo
+        const cx = 360, cy = 895;
+        const glowR = 110 + impactT * 520;
+        const eg = ctx.createRadialGradient(cx, cy, 6, cx, cy, glowR);
+        eg.addColorStop(0, '#ffffff');
+        eg.addColorStop(0.22, '#fde047');
+        eg.addColorStop(0.58, 'rgba(234, 88, 12, 0.72)');
+        eg.addColorStop(1, 'rgba(234, 88, 12, 0)');
+        ctx.fillStyle = eg;
+        ctx.beginPath();
+        ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 224, 150,' + (1 - impactT) + ')';
+        ctx.lineWidth = Math.max(2, 10 * (1 - impactT));
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 80 + impactT * 420, 22 + impactT * 110, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (impactT < 0.65) {
+          ctx.fillStyle = 'rgba(255, 236, 195,' + ((0.65 - impactT) * 0.7) + ')';
+          ctx.fillRect(-30, -30, W + 60, H + 60);
+        }
+      }
+
+      ctx.restore();
+      drawTopHUD('3D', '#fb923c');
+      if (p < 0.65) {
+        drawKineticCaption('Una BOLA DE FUEGO cruzó', 'BOLA DE FUEGO', '#fb923c', 'el cielo de Puno en 2007');
+      } else {
+        drawKineticCaption('¡IMPACTO en Carancas!', 'IMPACTO', '#f97316', 'Cráter de casi 14 metros');
+      }
+
+    } else if (t < 10) {
+      // ================== ESCENA 2: 5s–10s (ESTILO 2.5D PARALLAX) ==================
+      const p = (t - 5) / 5;
+      const pan = (p - 0.5) * 110;
+
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#0a0f1e');
+      sky.addColorStop(0.45, '#1e293b');
+      sky.addColorStop(0.68, '#4a3028');
+      sky.addColorStop(1, '#161211');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Capa lejana: Lago Titicaca reflejando luz cálida
+      ctx.save();
+      ctx.translate(pan * 0.25, 0);
+      const lakeG = ctx.createLinearGradient(0, 620, 0, 740);
+      lakeG.addColorStop(0, '#1e3a5f');
+      lakeG.addColorStop(1, '#d97757');
+      ctx.fillStyle = lakeG;
+      ctx.fillRect(-150, 620, W + 300, 95);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(-160, 640);
+      ctx.lineTo(90, 490);
+      ctx.lineTo(290, 580);
+      ctx.lineTo(520, 465);
+      ctx.lineTo(W + 160, 640);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Capa media: Meseta altiplánica
+      ctx.save();
+      ctx.translate(pan * 0.55, 0);
+      ctx.fillStyle = '#2b211e';
+      ctx.beginPath();
+      ctx.moveTo(-160, 710);
+      ctx.quadraticCurveTo(360, 665, W + 160, 720);
+      ctx.lineTo(W + 160, H);
+      ctx.lineTo(-160, H);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Capa cercana: Cráter humeante + columnas de vapor tóxico verde-ámbar
+      ctx.save();
+      ctx.translate(pan * 1.0, 0);
+      const cx = 360, cy = 835;
+
+      for (let i = 0; i < 20; i++) {
+        const life = ((p * 1.4 + i * 0.13) % 1);
+        const gx = cx + Math.sin(i * 2.1 + p * 5) * 115;
+        const gy = cy - life * 500;
+        const gr = 34 + life * 72;
+        const a = Math.sin(life * Math.PI) * 0.45;
+        const vg = ctx.createRadialGradient(gx, gy, 4, gx, gy, gr);
+        vg.addColorStop(0, 'rgba(163, 230, 53,' + a + ')');
+        vg.addColorStop(0.55, 'rgba(217, 119, 6,' + (a * 0.55) + ')');
+        vg.addColorStop(1, 'rgba(163, 230, 53, 0)');
+        ctx.fillStyle = vg;
+        ctx.beginPath();
+        ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Borde y agua hirviendo
+      ctx.fillStyle = '#3d2c24';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 240, 74, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const wg = ctx.createRadialGradient(cx, cy + 8, 8, cx, cy + 8, 175);
+      wg.addColorStop(0, '#d9f99d');
+      wg.addColorStop(0.5, '#65a30d');
+      wg.addColorStop(1, '#1a2e05');
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 10, 175, 44, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      drawTopHUD('2.5D', '#a3e635');
+      drawKineticCaption('Un GAS TÓXICO emergió', 'GAS TÓXICO', '#a3e635', 'enfermando a decenas de vecinos');
+
+    } else {
+      // ================== ESCENA 3: 10s–15s (ESTILO 2D INFOGRAFÍA EDITORIAL) ==================
+      const p = (t - 10) / 5;
+      ctx.fillStyle = '#0f1117';
+      ctx.fillRect(0, 0, W, H);
+
+      // Cuadrícula editorial minimalista
+      ctx.strokeStyle = 'rgba(244, 243, 239, 0.06)';
+      ctx.lineWidth = 1.5;
+      for (let x = 0; x <= W; x += 72) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 0; y <= H; y += 72) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+
+      // Corte transversal del subsuelo
+      const surfY = 480;
+      ctx.fillStyle = '#2a2420';
+      ctx.fillRect(0, surfY, W, 200);
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(0, surfY + 200, W, 150);
+      ctx.fillStyle = '#1b1817';
+      ctx.fillRect(0, surfY + 350, W, 450);
+
+      // Cráter cortado
+      const cx = W / 2;
+      ctx.fillStyle = '#0f1117';
+      ctx.beginPath();
+      ctx.moveTo(cx - 170, surfY);
+      ctx.quadraticCurveTo(cx, surfY + 245, cx + 170, surfY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Meteorito incrustado en el agua freática
+      ctx.fillStyle = '#d97757';
+      ctx.beginPath();
+      ctx.arc(cx, surfY + 195, 42, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Burbujas de agua hirviendo
+      for (let i = 0; i < 10; i++) {
+        const bp = ((p * 2.2 + i * 0.14) % 1);
+        const bx = cx - 95 + i * 21;
+        const by = surfY + 320 - bp * 130;
+        ctx.strokeStyle = 'rgba(224, 242, 254,' + (1 - bp) + ')';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(bx, by, 6 + (i % 3) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Flechas y partículas ascendentes: Arsénico + Vapor
+      for (let i = 0; i < 14; i++) {
+        const ap = ((p * 1.6 + i * 0.17) % 1);
+        const ax = cx + Math.sin(i * 3.1 + p * 6) * 110;
+        const ay = surfY + 200 - ap * 390;
+        const alpha = Math.sin(ap * Math.PI);
+        ctx.fillStyle = 'rgba(190, 242, 100,' + alpha + ')';
+        ctx.beginPath();
+        ctx.arc(ax, ay, 11, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Etiquetas técnicas editoriales
+      ctx.font = '800 24px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#bef264';
+      ctx.fillText('▲ ARSÉNICO + VAPOR', 52, surfY - 46);
+      ctx.fillStyle = '#7dd3fc';
+      ctx.fillText('NAPA FREÁTICA HIRVIENDO', 52, surfY + 285);
+
+      drawTopHUD('2D', '#38bdf8');
+      if (p < 0.65) {
+        drawKineticCaption('Vaporizó ARSÉNICO natural', 'ARSÉNICO', '#a3e635', 'del agua subterránea');
+      } else {
+        drawKineticCaption('CARANCAS: Un caso único', 'CARANCAS:', '#fb923c', '¿Lo conocías? Comenta 👇');
+      }
+    }
+  }
+
+  // API determinística obligatoria para exportación directa MP4 cuadro por cuadro
+  window.setAnimTime = function(seconds) {
+    renderFrame(seconds);
+  };
+
+  // Reproducción automática en bucle para vista previa
+  let start = performance.now();
+  function loop(now) {
+    if (!window.__PAUSE_PREVIEW__) {
+      const elapsed = (now - start) / 1000;
+      renderFrame(elapsed);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+<\/script>
+</body>
+</html>`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. PARSER DE MARKDOWN SEGURO + DETECCIÓN DE ARTIFACTS HTML
+    // -----------------------------------------------------------------------
+    function extractHtmlTitle(code) {
+      const m = code.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      return m && m[1].trim() ? m[1].trim().slice(0, 60) : 'Artifact HTML';
+    }
+
+    function detectArtifactType(code) {
+      if (/setAnimTime|720\s*[x×,]\s*1280|9\s*[:/]\s*16|1080\s*[x×,]\s*1920/i.test(code)) return 'Animación 9:16';
+      if (/<canvas/i.test(code)) return 'Web / Canvas';
+      return 'HTML';
+    }
+
+    function isHtmlArtifactBlock(lang, code) {
+      if (lang !== 'html') return false;
+      return /<!DOCTYPE\s+html|<html|<canvas|<svg/i.test(code);
+    }
+
+    function renderInlineMarkdown(text) {
+      let s = escapeHtml(text);
+      s = s.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      return s;
+    }
+
+    function renderMarkdownText(md) {
+      const lines = md.split('\n');
+      let out = [];
+      let inUl = false, inOl = false, inTable = false;
+
+      const closeLists = () => {
+        if (inUl) { out.push('</ul>'); inUl = false; }
+        if (inOl) { out.push('</ol>'); inOl = false; }
+        if (inTable) { out.push('</tbody></table>'); inTable = false; }
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (!trimmed) { closeLists(); continue; }
+
+        // Tablas simples
+        if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+          if (/^\|[\s\-:|]+\|$/.test(trimmed)) continue;
+          const cells = trimmed.slice(1, -1).split('|').map(c => c.trim());
+          if (!inTable) {
+            closeLists();
+            out.push('<table><thead><tr>' + cells.map(c => `<th>${renderInlineMarkdown(c)}</th>`).join('') + '</tr></thead><tbody>');
+            inTable = true;
+          } else {
+            out.push('<tr>' + cells.map(c => `<td>${renderInlineMarkdown(c)}</td>`).join('') + '</tr>');
+          }
+          continue;
+        } else if (inTable) {
+          out.push('</tbody></table>');
+          inTable = false;
+        }
+
+        if (/^###\s+/.test(trimmed)) {
+          closeLists();
+          out.push(`<h3>${renderInlineMarkdown(trimmed.replace(/^###\s+/, ''))}</h3>`);
+        } else if (/^##\s+/.test(trimmed)) {
+          closeLists();
+          out.push(`<h2>${renderInlineMarkdown(trimmed.replace(/^##\s+/, ''))}</h2>`);
+        } else if (/^#\s+/.test(trimmed)) {
+          closeLists();
+          out.push(`<h1>${renderInlineMarkdown(trimmed.replace(/^#\s+/, ''))}</h1>`);
+        } else if (/^>\s+/.test(trimmed)) {
+          closeLists();
+          out.push(`<blockquote>${renderInlineMarkdown(trimmed.replace(/^>\s+/, ''))}</blockquote>`);
+        } else if (/^[-*]\s+/.test(trimmed)) {
+          if (inOl) { out.push('</ol>'); inOl = false; }
+          if (!inUl) { out.push('<ul>'); inUl = true; }
+          out.push(`<li>${renderInlineMarkdown(trimmed.replace(/^[-*]\s+/, ''))}</li>`);
+        } else if (/^\d+\.\s+/.test(trimmed)) {
+          if (inUl) { out.push('</ul>'); inUl = false; }
+          if (!inOl) { out.push('<ol>'); inOl = true; }
+          out.push(`<li>${renderInlineMarkdown(trimmed.replace(/^\d+\.\s+/, ''))}</li>`);
+        } else {
+          closeLists();
+          out.push(`<p>${renderInlineMarkdown(trimmed)}</p>`);
+        }
+      }
+      closeLists();
+      return out.join('');
+    }
+
+    function buildAssistantContentElement(rawText, messageId) {
+      const container = document.createElement('div');
+      container.className = 'md-content flex flex-col gap-2';
+
+      const regex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+      let lastIndex = 0;
+      let match;
+      let blockIdx = 0;
+
+      while ((match = regex.exec(rawText)) !== null) {
+        if (match.index > lastIndex) {
+          const textPart = rawText.slice(lastIndex, match.index);
+          const div = document.createElement('div');
+          div.innerHTML = renderMarkdownText(textPart);
+          container.appendChild(div);
+        }
+
+        const lang = (match[1] || '').toLowerCase();
+        const code = match[2];
+
+        if (isHtmlArtifactBlock(lang, code)) {
+          const title = extractHtmlTitle(code);
+          const type = detectArtifactType(code);
+          const card = document.createElement('div');
+          card.className = 'my-1 rounded-2xl border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md';
+          card.style.cssText = 'background: var(--surface); border-color: rgba(217,119,87,0.45);';
+
+          card.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg" style="background: rgba(217,119,87,0.14); border: 1px solid rgba(217,119,87,0.3);">
+                ${type.includes('9:16') ? '🎬' : '✨'}
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold truncate" style="color: var(--text);">${escapeHtml(title)}</div>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase" style="background: rgba(217,119,87,0.18); color: var(--accent);">${escapeHtml(type)}</span>
+                  <span class="text-[11px]" style="color: var(--muted);">Artifact listo</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" class="btn-open-card px-3 py-1.5 rounded-xl border text-xs font-semibold transition active:scale-95" style="background: var(--surface-2); border-color: var(--border); color: var(--text);">Abrir vista previa</button>
+              <button type="button" class="btn-export-card px-3 py-1.5 rounded-xl text-xs font-bold text-white transition active:scale-95" style="background: var(--accent);">Exportar MP4</button>
+            </div>
+          `;
+
+          card.querySelector('.btn-open-card').addEventListener('click', () => {
+            loadArtifact({ title, code, type }, true);
+          });
+          card.querySelector('.btn-export-card').addEventListener('click', () => {
+            loadArtifact({ title, code, type }, true);
+            setTimeout(() => exportArtifactToMp4(), 350);
+          });
+          container.appendChild(card);
+        } else {
+          const codeBox = document.createElement('div');
+          codeBox.className = 'my-1 rounded-xl overflow-hidden border';
+          codeBox.style.cssText = 'background: var(--code-bg); border-color: var(--border);';
+          codeBox.innerHTML = `
+            <div class="px-3 py-1.5 border-b flex items-center justify-between text-[11px]" style="border-color: #2c2c29; color: #a09d93;">
+              <span class="font-mono uppercase">${escapeHtml(lang || 'código')}</span>
+              <button type="button" class="copy-code-btn font-semibold hover:text-white transition">Copiar</button>
+            </div>
+            <pre class="p-3 overflow-x-auto m-0 text-xs font-mono text-stone-200 leading-relaxed"><code>${escapeHtml(code)}</code></pre>
+          `;
+          codeBox.querySelector('.copy-code-btn').addEventListener('click', () => copyTextSafe(code));
+          container.appendChild(codeBox);
+        }
+
+        lastIndex = regex.lastIndex;
+        blockIdx++;
+      }
+
+      if (lastIndex < rawText.length) {
+        const rest = rawText.slice(lastIndex);
+        const div = document.createElement('div');
+        div.innerHTML = renderMarkdownText(rest);
+        container.appendChild(div);
+      }
+
+      return container;
+    }
+
+    function extractFirstHtmlArtifact(rawText) {
+      const regex = /```html\n([\s\S]*?)```/gi;
+      let m;
+      while ((m = regex.exec(rawText)) !== null) {
+        const code = m[1];
+        if (isHtmlArtifactBlock('html', code)) {
+          return {
+            title: extractHtmlTitle(code),
+            code,
+            type: detectArtifactType(code)
+          };
+        }
+      }
+      return null;
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. INTEGRACIÓN REAL CON GEMINI API
+    // -----------------------------------------------------------------------
+    function buildSystemInstruction() {
+      const custom = (localStorage.getItem(STORAGE_KEYS.INSTRUCTIONS) || '').trim();
+      let base = '';
+
+      if (currentMode === 'reel') {
+        base = `Eres Yumy IA Pro Max, director creativo y especialista en motion graphics verticales 9:16 (estilo 2D editorial, 2.5D parallax y 3D en perspectiva sobre Canvas 2D/WebGL).
+Responde siempre en español natural.
+1) Primero escribe un breve guion de voz en off de 3 a 4 líneas muy enganchador.
+2) Luego genera un ÚNICO archivo HTML5 completo y autocontenido dentro de un bloque \`\`\`html ... \`\`\` con un <canvas> principal de width="720" height="1280" (formato 9:16), subtítulos cinéticos grandes y legibles, y animaciones fluidas.
+3) OBLIGATORIO: Define la función global window.setAnimTime = function(seconds) { ... } que dibuje determinísticamente el fotograma exacto del segundo indicado (sin depender de timers), además de reproducirse automáticamente en bucle con requestAnimationFrame. No uses imágenes externas.`;
+      } else if (currentMode === 'artifact') {
+        base = `Eres Yumy IA Pro Max, desarrollador creativo senior experto en aplicaciones web interactivas, herramientas, minijuegos y visualizaciones en un solo archivo HTML.
+Responde en español natural con una explicación muy breve y entrega siempre el resultado completo y funcional dentro de un único bloque \`\`\`html ... \`\`\`.`;
+      } else {
+        base = `Eres Yumy IA Pro Max, un asistente de inteligencia artificial elegante, claro y directo al estilo de Claude Pro.
+Responde preguntas simples, dudas cotidianas, explicaciones fáciles, redacción, resúmenes, matemáticas e ideas en español natural.
+Si el usuario pide código web, una app o una animación/reel vertical, entrégalo como un documento HTML completo dentro de un bloque \`\`\`html ... \`\`\`.`;
+      }
+
+      if (custom) {
+        base += `\n\nInstrucciones personalizadas del usuario:\n${custom}`;
+      }
+      return base;
+    }
+
+    async function callGeminiApi(messages) {
+      const storedKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+      const apiKey = storedKey || ""; // Dejar "" para el entorno integrado
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const contents = messages.map((m) => ({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: m.text }]
+      }));
+
+      const payload = {
+        contents,
+        systemInstruction: {
+          parts: [{ text: buildSystemInstruction() }]
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      let lastError = null;
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (response.status === 429 && attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+
+          if (!response.ok) {
+            throw new Error(`Error ${response.status} al conectar con Yumy IA.`);
+          }
+
+          const result = await response.json();
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('No se recibió texto de respuesta.');
+          return text;
+        } catch (err) {
+          lastError = err;
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+
+      throw lastError || new Error('No se pudo conectar con el servicio de IA.');
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. GESTIÓN DE CHATS E HISTORIAL (localStorage)
+    // -----------------------------------------------------------------------
+    function loadStateFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.CHATS);
+        chats = saved ? JSON.parse(saved) : [];
+        if (!Array.isArray(chats)) chats = [];
+      } catch (e) { chats = []; }
+
+      activeChatId = localStorage.getItem(STORAGE_KEYS.ACTIVE_CHAT) || null;
+      if (!activeChatId || !chats.some(c => c.id === activeChatId)) {
+        if (chats.length > 0) activeChatId = chats[0].id;
+        else createNewChat(false);
+      }
+
+      customInstructionsInput.value = localStorage.getItem(STORAGE_KEYS.INSTRUCTIONS) || '';
+      apiKeyInput.value = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
+      applyTheme(savedTheme);
+    }
+
+    function saveChats() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(chats));
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_CHAT, activeChatId || '');
+      } catch (e) {}
+    }
+
+    function getActiveChat() {
+      return chats.find(c => c.id === activeChatId) || null;
+    }
+
+    function createNewChat(shouldRender = true) {
+      const chat = {
+        id: uid(),
+        title: 'Nuevo chat',
+        messages: [],
+        updatedAt: Date.now()
+      };
+      chats.unshift(chat);
+      activeChatId = chat.id;
+      saveChats();
+      if (shouldRender) {
+        renderHistoryList();
+        renderActiveChat();
+        closeDrawer();
+      }
+    }
+
+    function deleteChat(id) {
+      chats = chats.filter(c => c.id !== id);
+      if (activeChatId === id) {
+        if (chats.length > 0) activeChatId = chats[0].id;
+        else createNewChat(false);
+      }
+      saveChats();
+      renderHistoryList();
+      renderActiveChat();
+    }
+
+    function renderHistoryList() {
+      chatHistoryList.innerHTML = '';
+      for (const chat of chats) {
+        const isActive = chat.id === activeChatId;
+        const row = document.createElement('div');
+        row.className = 'group flex items-center justify-between gap-1 px-2.5 py-2 rounded-xl text-xs cursor-pointer transition border';
+        row.style.background = isActive ? 'rgba(217,119,87,0.14)' : 'transparent';
+        row.style.borderColor = isActive ? 'rgba(217,119,87,0.38)' : 'transparent';
+        row.style.color = isActive ? 'var(--text)' : 'var(--muted)';
+
+        row.innerHTML = `
+          <span class="truncate font-medium flex-1">${escapeHtml(chat.title || 'Nuevo chat')}</span>
+          <button type="button" class="del-chat-btn opacity-70 hover:opacity-100 p-1 rounded text-[11px]" title="Eliminar chat">✕</button>
+        `;
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('.del-chat-btn')) return;
+          activeChatId = chat.id;
+          saveChats();
+          renderHistoryList();
+          renderActiveChat();
+          closeDrawer();
+        });
+        row.querySelector('.del-chat-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteChat(chat.id);
+        });
+        chatHistoryList.appendChild(row);
+      }
+    }
+
+    function appendMessageBubble(msg) {
+      const wrap = document.createElement('div');
+      if (msg.role === 'user') {
+        wrap.className = 'flex justify-end';
+        const bubble = document.createElement('div');
+        bubble.className = 'max-w-[88%] sm:max-w-[78%] rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed shadow-sm';
+        bubble.style.cssText = 'background: var(--surface-2); border: 1px solid var(--border); color: var(--text);';
+        bubble.textContent = msg.text;
+        wrap.appendChild(bubble);
+      } else {
+        wrap.className = 'flex items-start gap-2.5';
+        wrap.innerHTML = `
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5" style="background: rgba(217,119,87,0.14); border: 1px solid rgba(217,119,87,0.32);">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2.5L14.4 9.6L21.5 12L14.4 14.4L12 21.5L9.6 14.4L2.5 12L9.6 9.6L12 2.5Z" fill="#d97757"/>
+            </svg>
+          </div>
+        `;
+        const contentWrap = document.createElement('div');
+        contentWrap.className = 'flex-1 min-w-0';
+        contentWrap.appendChild(buildAssistantContentElement(msg.text, msg.id));
+        wrap.appendChild(contentWrap);
+      }
+      messagesContainer.appendChild(wrap);
+    }
+
+    function renderActiveChat() {
+      const chat = getActiveChat();
+      // Remover mensajes anteriores preservando welcomeScreen
+      Array.from(messagesContainer.children).forEach(child => {
+        if (child !== welcomeScreen) child.remove();
+      });
+
+      if (!chat || chat.messages.length === 0) {
+        welcomeScreen.classList.remove('hidden');
+      } else {
+        welcomeScreen.classList.add('hidden');
+        for (const msg of chat.messages) {
+          appendMessageBubble(msg);
+        }
+      }
+      messagesScroll.scrollTop = messagesScroll.scrollHeight;
+    }
+
+    function showThinkingIndicator() {
+      const el = document.createElement('div');
+      el.id = 'thinking-indicator';
+      el.className = 'flex items-center gap-2.5 py-1';
+      el.innerHTML = `
+        <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(217,119,87,0.14); border: 1px solid rgba(217,119,87,0.32);">
+          <span class="text-xs">✨</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-medium" style="color: var(--muted);">
+          <span>Yumy está pensando</span>
+          <span class="dot-pulse"><span></span><span></span><span></span></span>
+        </div>
+      `;
+      messagesContainer.appendChild(el);
+      messagesScroll.scrollTop = messagesScroll.scrollHeight;
+    }
+
+    function removeThinkingIndicator() {
+      const el = document.getElementById('thinking-indicator');
+      if (el) el.remove();
+    }
+
+    async function sendUserMessage(overrideText = null) {
+      if (isGenerating) return;
+      let text = (overrideText !== null ? overrideText : composerInput.value).trim();
+
+      if (pendingAttachment && !pendingAttachment.isHtml) {
+        text = `${text ? text + '\n\n' : ''}[Archivo adjunto: ${pendingAttachment.name}]\n\`\`\`\n${pendingAttachment.content.slice(0, 12000)}\n\`\`\``;
+      } else if (pendingAttachment && pendingAttachment.isHtml) {
+        text = `${text ? text + '\n\n' : 'Analiza este HTML:'}\n\`\`\`html\n${pendingAttachment.content.slice(0, 20000)}\n\`\`\``;
+      }
+
+      if (!text) return;
+
+      const chat = getActiveChat();
+      if (!chat) return;
+
+      if (chat.messages.length === 0) {
+        chat.title = (overrideText || composerInput.value || pendingAttachment?.name || 'Nuevo chat').trim().slice(0, 38);
+      }
+
+      const userMsg = { id: uid(), role: 'user', text };
+      chat.messages.push(userMsg);
+      chat.updatedAt = Date.now();
+      saveChats();
+      renderHistoryList();
+
+      welcomeScreen.classList.add('hidden');
+      appendMessageBubble(userMsg);
+      messagesScroll.scrollTop = messagesScroll.scrollHeight;
+
+      composerInput.value = '';
+      composerInput.style.height = 'auto';
+      clearAttachment();
+
+      isGenerating = true;
+      btnSendMsg.disabled = true;
+      showThinkingIndicator();
+
+      try {
+        const replyText = await callGeminiApi(chat.messages);
+        removeThinkingIndicator();
+
+        const aiMsg = { id: uid(), role: 'assistant', text: replyText };
+        chat.messages.push(aiMsg);
+        chat.updatedAt = Date.now();
+        saveChats();
+        appendMessageBubble(aiMsg);
+        messagesScroll.scrollTop = messagesScroll.scrollHeight;
+
+        const foundArt = extractFirstHtmlArtifact(replyText);
+        if (foundArt) {
+          const isDesktop = window.innerWidth >= 960;
+          loadArtifact(foundArt, isDesktop);
+          if (!isDesktop) {
+            artifactTabDot.classList.remove('hidden');
+            showToast('Artifact listo — toca la pestaña "Artifact"', 'success');
+          }
+        }
+      } catch (err) {
+        removeThinkingIndicator();
+        showToast(err.message || 'Ocurrió un error al responder. Intenta de nuevo.', 'error');
+      } finally {
+        isGenerating = false;
+        btnSendMsg.disabled = false;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. PANEL ARTIFACT + INYECCIÓN WebGL preserveDrawingBuffer: true
+    // -----------------------------------------------------------------------
+    function injectSafePatch(rawHtml) {
+      const patch = `<script>
+(function(){
+  try {
+    const orig = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type, attrs) {
+      if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
+        attrs = Object.assign({}, attrs || {}, { preserveDrawingBuffer: true });
+      }
+      return orig.call(this, type, attrs);
+    };
+  } catch(e) {}
+})();
+<\/script>`;
+      if (/<head[^>]*>/i.test(rawHtml)) {
+        return rawHtml.replace(/<head[^>]*>/i, (m) => m + '\n' + patch);
+      }
+      if (/<html[^>]*>/i.test(rawHtml)) {
+        return rawHtml.replace(/<html[^>]*>/i, (m) => m + '\n<head>' + patch + '</head>');
+      }
+      return patch + '\n' + rawHtml;
+    }
+
+    function loadArtifact(art, openPanel = true) {
+      currentArtifact = art;
+      isArtifactPaused = false;
+      artifactTitle.textContent = art.title || 'Artifact HTML';
+      artifactTypeBadge.textContent = art.type || 'HTML';
+      artifactTypeBadge.classList.remove('hidden');
+      artifactCodeDisplay.textContent = art.code;
+
+      artifactEmptyState.classList.add('hidden');
+      artifactIframe.classList.remove('hidden');
+      artifactIframe.srcdoc = injectSafePatch(art.code);
+
+      if (art.type && art.type.includes('9:16')) setFrameMode('916');
+
+      if (openPanel) {
+        if (window.innerWidth >= 960) {
+          desktopArtifactOpen = true;
+          updateResponsiveLayout();
+        } else {
+          setMobileTab('artifact');
+        }
+      }
+    }
+
+    function loadCarancasDemo(openPanel = true) {
+      const code = getCarancasDemoHtml();
+      loadArtifact({
+        title: 'Meteorito de Carancas (Puno, 2007)',
+        code,
+        type: 'Animación 9:16'
+      }, openPanel);
+      closeDrawer();
+      showToast('Demo de Carancas cargada y lista para MP4', 'success');
+    }
+
+    function setFrameMode(mode) {
+      if (mode === '916') {
+        artifactIframe.classList.remove('preview-frame-free');
+        artifactIframe.classList.add('preview-frame-916');
+        btnFrame916.style.background = 'var(--accent)';
+        btnFrame916.style.color = '#ffffff';
+        btnFrameFree.style.background = 'transparent';
+        btnFrameFree.style.color = 'var(--muted)';
+      } else {
+        artifactIframe.classList.remove('preview-frame-916');
+        artifactIframe.classList.add('preview-frame-free');
+        btnFrameFree.style.background = 'var(--accent)';
+        btnFrameFree.style.color = '#ffffff';
+        btnFrame916.style.background = 'transparent';
+        btnFrame916.style.color = 'var(--muted)';
+      }
+    }
+
+    function setArtifactSubtab(tab) {
+      if (tab === 'preview') {
+        artifactPreviewPane.classList.remove('hidden');
+        artifactCodePane.classList.add('hidden');
+        artSubtabPreview.style.background = 'var(--accent)';
+        artSubtabPreview.style.color = '#ffffff';
+        artSubtabCode.style.background = 'transparent';
+        artSubtabCode.style.color = 'var(--muted)';
+      } else {
+        artifactPreviewPane.classList.add('hidden');
+        artifactCodePane.classList.remove('hidden');
+        artSubtabCode.style.background = 'var(--accent)';
+        artSubtabCode.style.color = '#ffffff';
+        artSubtabPreview.style.background = 'transparent';
+        artSubtabPreview.style.color = 'var(--muted)';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. MOTOR DE EXPORTACIÓN DIRECTA A MP4 (1 CLICK, SIN GRABAR PANTALLA)
+    //    WebCodecs + mp4-muxer (determinístico con setAnimTime o tiempo real)
+    //    Fallback automático a captureStream + MediaRecorder
+    // -----------------------------------------------------------------------
+    function findLargestCanvas(doc) {
+      const canvases = Array.from(doc.querySelectorAll('canvas'));
+      if (canvases.length === 0) return null;
+      return canvases.reduce((a, b) => ((a.width * a.height) >= (b.width * b.height) ? a : b));
+    }
+
+    function drawContain(offCtx, src, targetW, targetH) {
+      offCtx.fillStyle = '#0b0b0c';
+      offCtx.fillRect(0, 0, targetW, targetH);
+      const sw = src.width || targetW;
+      const sh = src.height || targetH;
+      const scale = Math.min(targetW / sw, targetH / sh);
+      const dw = sw * scale;
+      const dh = sh * scale;
+      const dx = (targetW - dw) / 2;
+      const dy = (targetH - dh) / 2;
+      offCtx.drawImage(src, dx, dy, dw, dh);
+    }
+
+    async function loadMp4Muxer() {
+      try {
+        return await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs');
+      } catch (e) {
+        return await import('https://esm.sh/mp4-muxer@5.1.3');
+      }
+    }
+
+    async function loadHtml2Canvas() {
+      if (window.html2canvas) return window.html2canvas;
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+      return window.html2canvas;
+    }
+
+    async function exportArtifactToMp4() {
+      if (isExporting) return;
+      if (!currentArtifact) {
+        showToast('Primero abre o sube un Artifact HTML.', 'warn');
+        return;
+      }
+
+      const [width, height] = exportRes.value.split('x').map(Number);
+      const durationSec = Number(exportDuration.value) || 15;
+      const fps = Number(exportFps.value) || 30;
+      const totalFrames = durationSec * fps;
+
+      isExporting = true;
+      cancelExportFlag = false;
+      btnExportMp4.disabled = true;
+      exportProgressBox.classList.remove('hidden');
+      exportProgressBar.style.width = '0%';
+      exportPercentText.textContent = '0%';
+      exportStatusText.textContent = `Preparando exportación (${width}×${height})...`;
+
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = width;
+      offCanvas.height = height;
+      const offCtx = offCanvas.getContext('2d', { alpha: false });
+
+      let win, doc;
+      try {
+        win = artifactIframe.contentWindow;
+        doc = artifactIframe.contentDocument;
+      } catch (e) {
+        finishExportUI();
+        showToast('No se pudo acceder al iframe por restricciones de seguridad.', 'error');
+        return;
+      }
+
+      const srcCanvas = findLargestCanvas(doc);
+      const hasDeterministicFn = win && typeof win.setAnimTime === 'function';
+
+      let html2canvasFn = null;
+      if (!srcCanvas) {
+        try {
+          exportStatusText.textContent = 'Cargando respaldo visual para HTML/SVG...';
+          html2canvasFn = await loadHtml2Canvas();
+        } catch (e) {
+          finishExportUI();
+          showToast('Este HTML no tiene <canvas> ni pudo cargarse el respaldo visual.', 'error');
+          return;
+        }
+      }
+
+      try {
+        // Intentar WebCodecs + mp4-muxer (H.264 MP4 directo)
+        let webCodecsSupportedCodec = null;
+        if (typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined') {
+          const codecs = ['avc1.42001f', 'avc1.4d002a', 'avc1.42E01E'];
+          for (const c of codecs) {
+            try {
+              const sup = await VideoEncoder.isConfigSupported({
+                codec: c, width, height, bitrate: width >= 1080 ? 5500000 : 3200000, framerate: fps
+              });
+              if (sup.supported) { webCodecsSupportedCodec = c; break; }
+            } catch (e) {}
+          }
+        }
+
+        if (webCodecsSupportedCodec) {
+          const { Muxer, ArrayBufferTarget } = await loadMp4Muxer();
+          const target = new ArrayBufferTarget();
+          const muxer = new Muxer({
+            target,
+            video: { codec: 'avc', width, height },
+            fastStart: 'in-memory'
+          });
+
+          const encoder = new VideoEncoder({
+            output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+            error: (e) => console.error('VideoEncoder error:', e)
+          });
+
+          encoder.configure({
+            codec: webCodecsSupportedCodec,
+            width,
+            height,
+            bitrate: width >= 1080 ? 5500000 : 3200000,
+            framerate: fps
+          });
+
+          if (win) win.__PAUSE_PREVIEW__ = true;
+          const frameUs = Math.round(1_000_000 / fps);
+
+          for (let i = 0; i < totalFrames; i++) {
+            if (cancelExportFlag) break;
+
+            if (hasDeterministicFn) {
+              win.setAnimTime(i / fps);
+            }
+
+            if (srcCanvas) {
+              drawContain(offCtx, srcCanvas, width, height);
+            } else if (html2canvasFn) {
+              const snap = await html2canvasFn(doc.body, { backgroundColor: '#0b0b0c', scale: 1 });
+              drawContain(offCtx, snap, width, height);
+            }
+
+            while (encoder.encodeQueueSize > 6 && !cancelExportFlag) {
+              await new Promise(r => setTimeout(r, 10));
+            }
+
+            const frame = new VideoFrame(offCanvas, { timestamp: i * frameUs, duration: frameUs });
+            encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 });
+            frame.close();
+
+            if (i % 3 === 0 || i === totalFrames - 1) {
+              const pct = Math.round(((i + 1) / totalFrames) * 100);
+              exportProgressBar.style.width = `${pct}%`;
+              exportPercentText.textContent = `${pct}%`;
+              exportStatusText.textContent = `Renderizando fotograma ${i + 1} de ${totalFrames}`;
+            }
+
+            if (!hasDeterministicFn) {
+              await new Promise(r => setTimeout(r, Math.round(1000 / fps)));
+            } else if (i % 6 === 0) {
+              await new Promise(r => setTimeout(r, 0));
+            }
+          }
+
+          if (win) win.__PAUSE_PREVIEW__ = false;
+
+          if (cancelExportFlag) {
+            encoder.close();
+            showToast('Exportación cancelada.', 'info');
+            finishExportUI();
+            return;
+          }
+
+          exportStatusText.textContent = 'Empaquetando MP4...';
+          await encoder.flush();
+          encoder.close();
+          muxer.finalize();
+
+          const blob = new Blob([target.buffer], { type: 'video/mp4' });
+          presentExportedVideo(blob, 'mp4', durationSec, width, height);
+        } else {
+          // Fallback automático: offCanvas.captureStream + MediaRecorder (sin getDisplayMedia)
+          const candidates = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+          let chosenMime = '';
+          for (const m of candidates) {
+            if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) {
+              chosenMime = m;
+              break;
+            }
+          }
+
+          const stream = offCanvas.captureStream(fps);
+          const chunks = [];
+          const recorder = new MediaRecorder(stream, chosenMime ? { mimeType: chosenMime, videoBitsPerSecond: 3500000 } : undefined);
+          recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+          const done = new Promise(res => {
+            recorder.onstop = () => {
+              const fm = recorder.mimeType || chosenMime || 'video/webm';
+              res({ blob: new Blob(chunks, { type: fm }), ext: fm.includes('mp4') ? 'mp4' : 'webm' });
+            };
+          });
+
+          recorder.start(250);
+          for (let i = 0; i < totalFrames; i++) {
+            if (cancelExportFlag) break;
+            if (hasDeterministicFn) win.setAnimTime(i / fps);
+            if (srcCanvas) drawContain(offCtx, srcCanvas, width, height);
+            else if (html2canvasFn) {
+              const snap = await html2canvasFn(doc.body, { backgroundColor: '#0b0b0c', scale: 1 });
+              drawContain(offCtx, snap, width, height);
+            }
+            const pct = Math.round(((i + 1) / totalFrames) * 100);
+            exportProgressBar.style.width = `${pct}%`;
+            exportPercentText.textContent = `${pct}%`;
+            exportStatusText.textContent = `Renderizando fotograma ${i + 1} de ${totalFrames}`;
+            await new Promise(r => setTimeout(r, Math.round(1000 / fps)));
+          }
+          recorder.stop();
+          const result = await done;
+          if (!cancelExportFlag) {
+            presentExportedVideo(result.blob, result.ext, durationSec, width, height);
+          }
+        }
+      } catch (err) {
+        if (win) win.__PAUSE_PREVIEW__ = false;
+        if (err && err.name === 'SecurityError') {
+          showToast('Error CORS: el HTML carga imágenes externas sin permiso y bloquea la exportación.', 'error');
+        } else {
+          showToast('Error al exportar: ' + (err.message || 'Prueba con 540×960'), 'error');
+        }
+      } finally {
+        finishExportUI();
+      }
+    }
+
+    function finishExportUI() {
+      isExporting = false;
+      btnExportMp4.disabled = false;
+      exportProgressBox.classList.add('hidden');
+    }
+
+    function presentExportedVideo(blob, ext, durationSec, width, height) {
+      if (lastExportBlobUrl) URL.revokeObjectURL(lastExportBlobUrl);
+      lastExportBlobUrl = URL.createObjectURL(blob);
+
+      const sizeMb = (blob.size / (1024 * 1024)).toFixed(2);
+      const filename = `yumy-reel-9x16.${ext}`;
+
+      // Descarga automática
+      const a = document.createElement('a');
+      a.href = lastExportBlobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      // Modal de respaldo con reproductor + botón Guardar MP4
+      modalVideoPreview.src = lastExportBlobUrl;
+      modalExportInfo.textContent = `${ext.toUpperCase()} · ${width}×${height} · ${durationSec}s · ${sizeMb} MB`;
+      btnModalSaveMp4.href = lastExportBlobUrl;
+      btnModalSaveMp4.download = filename;
+      btnModalSaveMp4.textContent = `Guardar ${ext.toUpperCase()}`;
+      exportModal.classList.remove('hidden');
+
+      showToast(`Video ${ext.toUpperCase()} listo (${sizeMb} MB)`, 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. RESPONSIVIDAD, TEMA Y DRAWER
+    // -----------------------------------------------------------------------
+    function applyTheme(theme) {
+      if (theme === 'light') {
+        document.documentElement.classList.add('light');
+        document.documentElement.classList.remove('dark');
+        themeLabel.textContent = 'Claro';
+      } else {
+        document.documentElement.classList.remove('light');
+        document.documentElement.classList.add('dark');
+        themeLabel.textContent = 'Oscuro';
+      }
+      localStorage.setItem(STORAGE_KEYS.THEME, theme);
+    }
+
+    function syncModeSelects(val) {
+      currentMode = val;
+      headerModeSelect.value = val;
+      composerModeSelect.value = val;
+    }
+
+    function openDrawer() {
+      drawerBackdrop.classList.remove('hidden');
+      sidebarDrawer.classList.remove('-translate-x-full');
+    }
+
+    function closeDrawer() {
+      drawerBackdrop.classList.add('hidden');
+      sidebarDrawer.classList.add('-translate-x-full');
+    }
+
+    function setMobileTab(tab) {
+      mobileActiveTab = tab;
+      if (tab === 'artifact') {
+        artifactTabDot.classList.add('hidden');
+        tabBtnArtifact.style.background = 'var(--accent)';
+        tabBtnArtifact.style.color = '#ffffff';
+        tabBtnChat.style.background = 'transparent';
+        tabBtnChat.style.color = 'var(--muted)';
+      } else {
+        tabBtnChat.style.background = 'var(--accent)';
+        tabBtnChat.style.color = '#ffffff';
+        tabBtnArtifact.style.background = 'transparent';
+        tabBtnArtifact.style.color = 'var(--muted)';
+      }
+      updateResponsiveLayout();
+    }
+
+    function updateResponsiveLayout() {
+      const isDesktop = window.innerWidth >= 960;
+      if (isDesktop) {
+        chatPanel.classList.remove('hidden');
+        if (desktopArtifactOpen) {
+          artifactPanel.classList.remove('hidden');
+          artifactPanel.classList.remove('lg:hidden');
+          artifactPanel.classList.add('flex');
+        } else {
+          artifactPanel.classList.add('hidden');
+          artifactPanel.classList.remove('flex');
+        }
+      } else {
+        artifactPanel.classList.remove('lg:hidden');
+        if (mobileActiveTab === 'artifact') {
+          chatPanel.classList.add('hidden');
+          artifactPanel.classList.remove('hidden');
+          artifactPanel.classList.add('flex');
+        } else {
+          chatPanel.classList.remove('hidden');
+          artifactPanel.classList.add('hidden');
+          artifactPanel.classList.remove('flex');
+        }
+      }
+    }
+
+    function clearAttachment() {
+      pendingAttachment = null;
+      attachedFileBar.classList.add('hidden');
+      composerFileInput.value = '';
+    }
+
+    function handleExternalHtmlFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const code = String(reader.result || '');
+        loadArtifact({
+          title: extractHtmlTitle(code) || file.name,
+          code,
+          type: detectArtifactType(code)
+        }, true);
+        closeDrawer();
+        showToast(`"${file.name}" cargado en el panel Artifact`, 'success');
+      };
+      reader.readAsText(file);
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. EVENT LISTENERS
+    // -----------------------------------------------------------------------
+    btnOpenDrawer.addEventListener('click', openDrawer);
+    btnCloseDrawer.addEventListener('click', closeDrawer);
+    drawerBackdrop.addEventListener('click', closeDrawer);
+
+    btnNewChat.addEventListener('click', () => createNewChat(true));
+    btnQuickDemo.addEventListener('click', () => loadCarancasDemo(true));
+    btnWelcomeDemo.addEventListener('click', () => loadCarancasDemo(true));
+    btnEmptyOpenDemo.addEventListener('click', () => loadCarancasDemo(true));
+
+    btnQuickUploadHtml.addEventListener('click', () => globalHtmlUpload.click());
+    btnArtUpload.addEventListener('click', () => globalHtmlUpload.click());
+    globalHtmlUpload.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (f) handleExternalHtmlFile(f);
+      globalHtmlUpload.value = '';
+    });
+
+    btnSaveInstructions.addEventListener('click', () => {
+      localStorage.setItem(STORAGE_KEYS.INSTRUCTIONS, customInstructionsInput.value.trim());
+      showToast('Instrucciones personalizadas guardadas', 'success');
+    });
+
+    btnSaveApiKey.addEventListener('click', () => {
+      localStorage.setItem(STORAGE_KEYS.API_KEY, apiKeyInput.value.trim());
+      showToast('API key guardada solo en este dispositivo', 'success');
+    });
+
+    btnClearApiKey.addEventListener('click', () => {
+      apiKeyInput.value = '';
+      localStorage.removeItem(STORAGE_KEYS.API_KEY);
+      showToast('API key eliminada', 'info');
+    });
+
+    btnToggleTheme.addEventListener('click', () => {
+      const next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
+      applyTheme(next);
+    });
+
+    headerModeSelect.addEventListener('change', (e) => syncModeSelects(e.target.value));
+    composerModeSelect.addEventListener('change', (e) => syncModeSelects(e.target.value));
+
+    tabBtnChat.addEventListener('click', () => setMobileTab('chat'));
+    tabBtnArtifact.addEventListener('click', () => setMobileTab('artifact'));
+
+    btnDesktopToggleArtifact.addEventListener('click', () => {
+      desktopArtifactOpen = !desktopArtifactOpen;
+      updateResponsiveLayout();
+    });
+    btnCloseArtifactDesktop.addEventListener('click', () => {
+      desktopArtifactOpen = false;
+      updateResponsiveLayout();
+    });
+
+    document.querySelectorAll('.quick-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-mode') || 'general';
+        const prompt = btn.getAttribute('data-prompt') || '';
+        syncModeSelects(mode);
+        sendUserMessage(prompt);
+      });
+    });
+
+    composerInput.addEventListener('input', () => {
+      composerInput.style.height = 'auto';
+      composerInput.style.height = Math.min(composerInput.scrollHeight, 140) + 'px';
+    });
+
+    composerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && window.innerWidth >= 768) {
+        e.preventDefault();
+        sendUserMessage();
+      }
+    });
+
+    btnSendMsg.addEventListener('click', () => sendUserMessage());
+
+    btnAttachFile.addEventListener('click', () => composerFileInput.click());
+    composerFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const content = String(reader.result || '');
+        const isHtml = /\.html?$/i.test(file.name);
+        pendingAttachment = { name: file.name, content, isHtml };
+        attachedFileName.textContent = file.name;
+        attachedFileBar.classList.remove('hidden');
+        if (isHtml) {
+          handleExternalHtmlFile(file);
+        }
+      };
+      reader.readAsText(file);
+    });
+    btnRemoveAttachment.addEventListener('click', clearAttachment);
+
+    artSubtabPreview.addEventListener('click', () => setArtifactSubtab('preview'));
+    artSubtabCode.addEventListener('click', () => setArtifactSubtab('code'));
+    btnFrame916.addEventListener('click', () => setFrameMode('916'));
+    btnFrameFree.addEventListener('click', () => setFrameMode('free'));
+
+    btnCopyArtCode.addEventListener('click', () => {
+      if (currentArtifact) copyTextSafe(currentArtifact.code);
+    });
+    btnDownloadArtHtml.addEventListener('click', () => {
+      if (!currentArtifact) return;
+      const blob = new Blob([currentArtifact.code], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (currentArtifact.title || 'artifact').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    btnArtRestart.addEventListener('click', () => {
+      if (!currentArtifact) return;
+      isArtifactPaused = false;
+      artifactIframe.srcdoc = injectSafePatch(currentArtifact.code);
+      showToast('Animación reiniciada', 'info');
+    });
+
+    btnArtPlayPause.addEventListener('click', () => {
+      try {
+        const win = artifactIframe.contentWindow;
+        if (!win) return;
+        isArtifactPaused = !isArtifactPaused;
+        win.__PAUSE_PREVIEW__ = isArtifactPaused;
+        showToast(isArtifactPaused ? 'Vista previa en pausa' : 'Vista previa reanudada', 'info');
+      } catch (e) {}
+    });
+
+    btnExportMp4.addEventListener('click', exportArtifactToMp4);
+    btnCancelExport.addEventListener('click', () => { cancelExportFlag = true; });
+    btnCloseExportModal.addEventListener('click', () => exportModal.classList.add('hidden'));
+    exportModal.addEventListener('click', (e) => {
+      if (e.target === exportModal) exportModal.classList.add('hidden');
+    });
+
+    window.addEventListener('resize', updateResponsiveLayout);
+
+    // Inicialización al cargar
+    window.addEventListener('load', () => {
+      loadStateFromStorage();
+      renderHistoryList();
+      renderActiveChat();
+      updateResponsiveLayout();
+    });
+  </script>
+</body>
+</html>
